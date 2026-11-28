@@ -136,7 +136,7 @@ void submodule_receive_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 
 	RC_header_t hdr;
 	RC_header_t hdr_raw;
-	static RC_payload_t payload;
+	static CAN_payload_h payload;
 	RC_submodule_h *submodule = (RC_submodule_h *)arg;
 
 
@@ -148,8 +148,7 @@ void submodule_receive_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 	hdr.Data_ID = ntohs(hdr_raw.Data_ID);
 	hdr.Count = ntohs(hdr_raw.Count);
 	hdr.Data_type = hdr_raw.Data_type;
-	payload.Count = ntohs(hdr_raw.Count);
-	payload.Data_type = hdr_raw.Data_type;
+
 
 	if(hdr.Count != 0){
 		switch(RC_DataID_converter(hdr.Data_type)){
@@ -179,10 +178,10 @@ void submodule_receive_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 
 
 	pbuf_free(p); //clears buff for new messages
-
+//	CAN_payload_h CAN_payload ={.from_uint16={1000,2000,3000,40000}};
 	switch(hdr.Data_ID){
 	case 1:{
-		RC_CAN_send(submodule->CAN_ID, 1,0,0);
+		RC_CAN_send(submodule->CAN_ID, 1,0,0, payload);
 		break;}
 
 	}
