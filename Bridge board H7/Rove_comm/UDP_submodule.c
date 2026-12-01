@@ -183,50 +183,54 @@ void submodule_receive_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 	case 1:{
 		RC_CAN_send(submodule->CAN_ID, 1,0,0, payload);
 		break;}
+	case 3:{
+		submodule_add_subscriber(addr, submodule);
+		break;}
+	case 4:{
+		submodule_remove_subscriber(addr, submodule);
+		break;}
 
 	}
 
 
 
 }
-//
-//void submodule_add_subscriber(const ip_addr_t *addr){
-//	//check for duplicate
-//	for (int i =0; i<maxSubscriber; i++){
-//		if (ip_addr_cmp(&substribers[i], addr)){
-//			return;
-//		}
-//	}
-//
-//	//find open spot
-//	for (int i=0; i<maxSubscriber; i++){
-//		if(ip_addr_cmp(&substribers[i], &Zero_IP)){
-//			ip_addr_copy(substribers[i], *addr);
-//
-//			return;
-//		}
-//	}
-//
-//
-//}
-//void submodule_remove_subscriber(const ip_addr_t *addr){
-//	//searches for IP in array
-//	for (int i =0; i<maxSubscriber; i++){
-//			if (ip_addr_cmp(&substribers[i], addr)){
-//				ip_addr_copy(substribers[i], Zero_IP);
-//
-//
-//			}
-//		}
-//
-//
-//}
-//
+
+void submodule_add_subscriber(const ip_addr_t *addr, RC_submodule_h *submodule){
+	//check for duplicate
+	for (int i =0; i<maxSubscriber; i++){
+		if (ip_addr_cmp(&submodule->subscribers[i], addr)){
+			return;
+		}
+	}
+
+	//find open spot
+	for (int i=0; i<maxSubscriber; i++){
+		if(ip_addr_isany(&submodule->subscribers[i])){
+			ip_addr_copy(submodule->subscribers[i], *addr);
+
+			return;
+		}
+	}
+
+}
+
+void submodule_remove_subscriber(const ip_addr_t *addr, RC_submodule_h *submodule){
+	//searches for IP in array
+	for (int i =0; i<maxSubscriber; i++){
+			if (ip_addr_cmp(&submodule->subscribers[i], addr)){
+				ip_addr_set_zero(&submodule->subscribers[i]);
+
+		}
+	}
+
+}
+
 void submodule_Send_subscriber(uint8_t CAN_ID, uint16_t data_id, uint16_t data_length, uint8_t data_size,uint8_t data_type, const void *data){
 
 	size_t pack_bytes =sizeof(RC_header_t)+(data_length*data_size);
 		//creation of the buffer being sent
-	LOCK_TCPIP_CORE();
+	LOCK_TCPIP_CORE(); // TODO check for TCPthread
 	struct pbuf *p = pbuf_alloc(PBUF_TRANSPORT, (uint16_t)pack_bytes, PBUF_RAM);
 
 	RC_header_t hdr;
