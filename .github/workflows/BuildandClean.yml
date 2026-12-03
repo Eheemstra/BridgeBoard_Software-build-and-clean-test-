@@ -31,13 +31,21 @@ jobs:
 
       - name: Apply Formatting (clang-format)
         run: |
-          # Formats only your custom C/H files anywhere in the repo, ignoring ST's Drivers/ and Middlewares/
+          # Formats only your custom C/H files, ignoring ST's Drivers/Middlewares and CubeMX config headers
           find . \
             -not -path "*/Drivers/*" \
             -not -path "*/Middlewares/*" \
+            -not -path "*/LWIP/*" \
+            -not -path "*/USB_DEVICE/*" \
             -not -path "*/Debug/*" \
             -not -path "*/Release/*" \
             -not -path "./.git/*" \
+            -not -name "FreeRTOSConfig.h" \
+            -not -name "lwipopts.h" \
+            -not -name "stm32*hal_conf.h" \
+            -not -name "sysmem.c" \
+            -not -name "syscalls.c" \
+            -not -name "system_stm32*.c" \
             -type f \( -name "*.c" -o -name "*.h" \) \
             -exec clang-format -i {} +
 
