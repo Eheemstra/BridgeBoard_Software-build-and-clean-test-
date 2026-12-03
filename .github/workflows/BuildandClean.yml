@@ -56,10 +56,10 @@ jobs:
           # Create a symlink with no spaces so GNU Make does not break on "Bridge board H7"
           ln -sfn "$(realpath "$PROJ_DIR")" /tmp/stm32_proj
 
-          # Delete any stale Windows-generated build artifacts before building on Linux
-          find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" -o -name "*.su" -o -name "*.cyclo" -o -name "*.elf" -o -name "*.map" -o -name "*.list" \) -delete
+          # Delete stale Windows-generated build artifacts (KEEP objects.list!)
+          find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" -o -name "*.su" -o -name "*.cyclo" -o -name "*.elf" -o -name "*.map" \) -delete
 
-          # 1. Replace hardcoded Windows paths with /tmp/stm32_proj/ (works from any subdir depth)
+          # 1. Replace hardcoded Windows paths with /tmp/stm32_proj/
           # 2. Strip ST's proprietary -fcyclomatic-complexity flag so standard arm-none-eabi-gcc succeeds
           find /tmp/stm32_proj/Debug -type f \( -name "makefile" -o -name "*.mk" -o -name "*.list" \) -exec sed -i -E \
             -e 's#[A-Za-z]:\\.*\\Bridge\\ board\\ H7\\#/tmp/stm32_proj/#g' \
@@ -68,13 +68,14 @@ jobs:
             -e 's#[A-Za-z]:/.*/Bridge board H7/#/tmp/stm32_proj/#g' \
             -e 's/-fcyclomatic-complexity//g' {} +
 
-          # Compile firmware (force RM="rm -rf" in case Windows makefile set RM to del)
+          # Compile and link firmware
           make -C /tmp/stm32_proj/Debug -j$(nproc) all RM="rm -rf"
 
       - name: Clean Build Artifacts Before Commit
         run: |
-          # Remove all compiled artifacts and restore original Debug files
-          find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" -o -name "*.su" -o -name "*.cyclo" -o -name "*.elf" -o -name "*.bin" -o -name "*.hex" -o -name "*.map" -o -name "*.list" \) -delete
+          # Remove compiled artifacts (preserving objects.list) and restore original Debug files
+          find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" -o -name "*.su" -o -name "*.cyclo" -o -name "*.elf" -o -name "*.bin" -o -name "*.hex" -o -name "*.map" \) -delete
+          find /tmp/stm32_proj/Debug -type f -name "*.list" ! -name "objects.list" -delete
           rm -f /tmp/stm32_proj
           git checkout -- "*/Debug/*" 2>/dev/null || true
 
