@@ -1,0 +1,21 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+
+# Vertically align consecutive #define values across blank lines and comments
+AlignConsecutiveMacros:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+
+# Optional: also align consecutive variable assignments and declarations
+AlignConsecutiveAssignments:
+  Enabled: true
+  AcrossEmptyLines: false
+  AcrossComments: false
+
+# Keep standard STM32 brace and pointer style
+BreakBeforeBraces: Attach
+PointerAlignment: Right
