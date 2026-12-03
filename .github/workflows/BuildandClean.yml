@@ -42,13 +42,18 @@ jobs:
 
       - name: Build Firmware (CubeIDE Makefile)
         run: |
-          # Builds using the CubeIDE-generated makefile inside Debug/
-          make -C Debug -j$(nproc) all
+          # Automatically finds the Debug/makefile even if the project is inside a subfolder
+          MAKEFILE_DIR=$(dirname "$(find . -path "*/Debug/makefile" -print -quit)")
+          if [ -z "$MAKEFILE_DIR" ]; then
+            echo "Error: Debug/makefile not found anywhere in the repo."
+            exit 1
+          fi
+          make -C "$MAKEFILE_DIR" -j$(nproc) all
 
       - name: Clean Build Artifacts Before Commit
         run: |
-          # Removes compiled .o, .d, .elf, .bin files so they aren't pushed to the repo
-          make -C Debug clean
+          MAKEFILE_DIR=$(dirname "$(find . -path "*/Debug/makefile" -print -quit)")
+          make -C "$MAKEFILE_DIR" clean
 
       - name: Commit Formatted Code
         id: commit
