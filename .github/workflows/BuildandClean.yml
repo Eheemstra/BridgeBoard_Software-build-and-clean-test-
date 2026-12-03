@@ -6,7 +6,7 @@ on:
 
 jobs:
   clean-build:
-    # Skip the workflow entirely if the commit was made by the bot
+    # Skip the workflow if the commit was made by the bot
     if: "!contains(github.event.head_commit.message, '[clean push]')"
     runs-on: ubuntu-24.04
 
@@ -44,45 +44,52 @@ jobs:
       - name: Build Firmware (CubeIDE Makefile)
         run: |
           # Locate Debug/makefile inside any subfolder (e.g., "Bridge board H7/Debug/makefile")
-          MAKEFILE_DIR=$(dirname "$(find . -path "*/Debug/makefile" -print -quit)")
-          if [ -z "$MAKEFILE_DIR" ] || [ "$MAKEFILE_DIR" = "." ]; then
+          MAKEFILE_PATH=$(find . -path "*/Debug/makefile" -print -quit)
+          if [ -z "$MAKEFILE_PATH" ]; then
             echo "Error: Debug/makefile not found anywhere in the repo."
             exit 1
           fi
 
+          MAKEFILE_DIR=$(dirname "$MAKEFILE_PATH")
           PROJ_DIR=$(dirname "$MAKEFILE_DIR")
+
+          # Create a symlink with no spaces so GNU Make does not break on "Bridge board H7"
           ln -sfn "$(realpath "$PROJ_DIR")" /tmp/stm32_proj
 
-          # Delete any stale Windows-generated .d and .o files before building on Linux
-          find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" \) -delete
+          # Delete any stale Windows-generated build artifacts before building on Linux
+          find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" -o -name "*.su" -o -name "*.cyclo" -o -name "*.elf" -o -name "*.map" -o -name "*.list" \) -delete
 
-          # Replace hardcoded Windows paths (C:\...\Bridge board H7\ or C:\...\Bridge\ board\ H7\) with ../
+          # 1. Replace hardcoded Windows paths with /tmp/stm32_proj/ (works from any subdir depth)
+          # 2. Strip ST's proprietary -fcyclomatic-complexity flag so standard arm-none-eabi-gcc succeeds
           find /tmp/stm32_proj/Debug -type f \( -name "makefile" -o -name "*.mk" -o -name "*.list" \) -exec sed -i -E \
-            -e 's#[A-Za-z]:\\.*\\Bridge\\ board\\ H7\\#../#g' \
-            -e 's#[A-Za-z]:\\.*\\Bridge board H7\\#../#g' \
-            -e 's#[A-Za-z]:/.*/Bridge\\ board\\ H7/#../#g' \
-            -e 's#[A-Za-z]:/.*/Bridge board H7/#../#g' {} +
+            -e 's#[A-Za-z]:\\.*\\Bridge\\ board\\ H7\\#/tmp/stm32_proj/#g' \
+            -e 's#[A-Za-z]:\\.*\\Bridge board H7\\#/tmp/stm32_proj/#g' \
+            -e 's#[A-Za-z]:/.*/Bridge\\ board\\ H7/#/tmp/stm32_proj/#g' \
+            -e 's#[A-Za-z]:/.*/Bridge board H7/#/tmp/stm32_proj/#g' \
+            -e 's/-fcyclomatic-complexity//g' {} +
 
-          # Compile firmware
-          make -C /tmp/stm32_proj/Debug -j$(nproc) all
+          # Compile firmware (force RM="rm -rf" in case Windows makefile set RM to del)
+          make -C /tmp/stm32_proj/Debug -j$(nproc) all RM="rm -rf"
 
       - name: Clean Build Artifacts Before Commit
         run: |
-          make -C /tmp/stm32_proj/Debug clean
+          # Remove all compiled artifacts and restore original Debug files
+          find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" -o -name "*.su" -o -name "*.cyclo" -o -name "*.elf" -o -name "*.bin" -o -name "*.hex" -o -name "*.map" -o -name "*.list" \) -delete
           rm -f /tmp/stm32_proj
-          # Restore makefile/mk files so temporary Linux path edits aren't committed back to Windows users
           git checkout -- "*/Debug/*" 2>/dev/null || true
 
       - name: Commit Formatted Code
         id: commit
         env:
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         continue-on-error: true
         run: |
           git config --global user.name "EHeemstraBot[bot]"
           git config --global user.email "EHeemstraBot[bot]@users.noreply.github.com"
-          git add .
-          git commit -m "[clean push] ${{ github.event.head_commit.message }}"
+          # Only stage modified C/H files so untracked build files are never accidentally committed
+          git add -u "*.c" "*.h"
+          git commit -m "[clean push] $COMMIT_MSG"
 
       - name: Push
         if: steps.commit.outcome == 'success'
