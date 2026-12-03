@@ -1,0 +1,16 @@
+# Ignore compiled binaries inside Debug and Release, but keep the CubeIDE makefiles
+Debug/*
+!Debug/makefile
+!Debug/*.mk
+!Debug/**/subdir.mk
+!Debug/**/objects.mk
+
+Release/*
+!Release/makefile
+!Release/*.mk
+!Release/**/subdir.mk
+!Release/**/objects.mk
+
+# CubeIDE local metadata
+.metadata/
+*.launch
