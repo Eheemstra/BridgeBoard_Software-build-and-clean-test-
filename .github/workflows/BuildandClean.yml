@@ -58,6 +58,10 @@ jobs:
           # Delete any stale Windows-generated .d and .o files before building on Linux
           find /tmp/stm32_proj/Debug -type f \( -name "*.d" -o -name "*.o" \) -delete
 
+          # Print lines 75-85 of makefile for debugging and patch any Windows C:/ paths in makefile & *.mk
+          sed -n '75,85p' /tmp/stm32_proj/Debug/makefile
+          find /tmp/stm32_proj/Debug -type f \( -name "makefile" -o -name "*.mk" \) -exec sed -i -E 's|[A-Za-z]:/[^" ]*/(Bridge board H7|BridgeBoard_Software[^/]*)/|/tmp/stm32_proj/|g' {} +
+
           # Compile firmware
           make -C /tmp/stm32_proj/Debug -j$(nproc) all
 
