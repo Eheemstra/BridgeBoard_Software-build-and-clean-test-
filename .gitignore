@@ -1,16 +1,36 @@
-# Ignore compiled binaries inside Debug and Release, but keep the CubeIDE makefiles
-Debug/*
-!Debug/makefile
-!Debug/*.mk
-!Debug/**/subdir.mk
-!Debug/**/objects.mk
+# Compiled object files, dependencies, and firmware binaries (works in all subfolders)
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
 
-Release/*
-!Release/makefile
-!Release/*.mk
-!Release/**/subdir.mk
-!Release/**/objects.mk
+# Ignore everything in Debug/ and Release/ EXCEPT the CubeIDE Makefiles (supports subfolders)
+**/Debug/*
+!**/Debug/makefile
+!**/Debug/*.mk
+!**/Debug/**/subdir.mk
+!**/Debug/**/objects.mk
 
-# CubeIDE local metadata
+**/Release/*
+!**/Release/makefile
+!**/Release/*.mk
+!**/Release/**/subdir.mk
+!**/Release/**/objects.mk
+
+# STM32CubeIDE & Eclipse local workspace files
 .metadata/
+.settings/
 *.launch
+
+# STM32CubeMX backup files
+*.bak
+*~
+
+# OS junk files
+.DS_Store
+Thumbs.db
