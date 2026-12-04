@@ -1,0 +1,28 @@
+{
+  "configurations": [
+    {
+      "name": "STM32CubeIDE-H7",
+      "compilerPath": "C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.win32_1.0.100.202602081740/tools/bin/arm-none-eabi-gcc.exe",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/Bridge board H7/Core/Inc",
+        "${workspaceFolder}/Bridge board H7/Rove_comm",
+        "${workspaceFolder}/Bridge board H7/LWIP/App",
+        "${workspaceFolder}/Bridge board H7/LWIP/Target",
+        "${workspaceFolder}/Bridge board H7/Drivers/STM32H7xx_HAL_Driver/Inc",
+        "${workspaceFolder}/Bridge board H7/Drivers/CMSIS/Device/ST/STM32H7xx/Include",
+        "${workspaceFolder}/Bridge board H7/Drivers/CMSIS/Include"
+      ],
+      "defines": [
+        "DEBUG",
+        "USE_PWR_LDO_SUPPLY",
+        "USE_HAL_DRIVER",
+        "STM32H753xx"
+      ],
+      "cStandard": "gnu11",
+      "cppStandard": "gnu++14",
+      "intelliSenseMode": "gcc-arm"
+    }
+  ],
+  "version": 4
+}

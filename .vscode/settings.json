@@ -1,0 +1,18 @@
+{
+  "C_Cpp.intelliSenseEngine": "default",
+  "C_Cpp.autocomplete": "default",
+  "editor.suggestOnTriggerCharacters": true,
+  "editor.semanticHighlighting.enabled": true,
+  "C_Cpp.enhancedColorization": "enabled",
+  "files.exclude": {
+    "**/Debug": true,
+    "**/Release": true,
+    "**/.settings": true
+  },
+  "search.exclude": {
+    "**/Drivers": true,
+    "**/Middlewares": true,
+    "**/Debug": true,
+    "**/Release": true
+  }
+}
